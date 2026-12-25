@@ -23,9 +23,10 @@
       <h1>Connect your other device</h1>
       <p class="muted">Scan the QR code with it, or open DropFile there and type the code.</p>
       <div class="pair">
-        <img id="qr" class="qr" alt="QR code for the invite link" width="232" height="232">
+        <div class="plate big"><canvas id="qr" role="img" aria-label="QR code for the invite link"></canvas></div>
         <div>
-          <p id="code" class="code"></p>
+          <button id="code" class="code" type="button"></button>
+          <p id="code-hint" class="muted" role="status">Tap the code to copy it</p>
           <p id="expiry" class="muted"></p>
           <button id="share" class="button">Copy invite link</button>
           <p id="lan-note" class="muted" hidden>The other device must be on the same network as this computer.</p>
@@ -59,6 +60,7 @@
       <h1>Connected to <span id="peer-name">the other device</span></h1>
       <p id="route" class="muted"></p>
       <label id="drop" class="drop">
+        <canvas id="field" class="field-canvas" aria-hidden="true"></canvas>
         <input id="file-input" type="file" multiple>
         <strong>Choose files to send</strong>
         <span>or drop them anywhere on this page</span>

@@ -32,8 +32,9 @@
 
   <main>
     <section class="hero wrap">
+      <canvas id="field" class="field-canvas" aria-hidden="true"></canvas>
       <p class="pill"><i class="dot"></i>Browser to browser</p>
-      <h1>Send files device to device. <span>Skip the cloud entirely.</span></h1>
+      <h1><span>Send files device to device.</span> <span class="dim">Skip the cloud entirely.</span></h1>
       <p class="lead">DropFile links two browsers over encrypted WebRTC, so your files go from one to the other without being uploaded. No app and no account.</p>
       <a class="button big" href="/transfer">Start a transfer <svg class="icon"><use href="#i-arrow"/></svg></a>
       <form id="code-form" class="code-form">
@@ -44,27 +45,10 @@
         </div>
       </form>
 
-      <div class="window" role="img" aria-label="Example: a laptop sending a 240 MB video straight to a phone">
-        <div class="window-bar"><span class="lights"><i></i><i></i><i></i></span><span>Example transfer</span><span class="ok"><i class="dot"></i>Connected</span></div>
-        <div class="window-body">
-          <div class="node">
-            <p class="node-top"><svg class="icon"><use href="#i-laptop"/></svg>Laptop<b>Sender</b></p>
-            <p class="node-file"><svg class="icon"><use href="#i-file"/></svg><span>holiday-video.mp4<small>240 MB</small></span></p>
-          </div>
-          <div class="flow">
-            <div class="stack labels"><p class="s1">Waiting for a yes</p><p class="s2">Encrypted, direct</p><p class="s3">Fingerprints match</p></div>
-            <div class="carry"><svg class="icon"><use href="#i-file"/></svg></div>
-            <div class="meter"><i></i></div>
-          </div>
-          <div class="node">
-            <p class="node-top"><svg class="icon"><use href="#i-phone"/></svg>Phone<b>Receiver</b></p>
-            <div class="stack">
-              <p class="node-file s1"><span>holiday-video.mp4<small>Wants to send you this</small></span><b class="yes">Accept</b></p>
-              <p class="node-file s2"><svg class="icon"><use href="#i-file"/></svg><span>holiday-video.mp4<small>Receiving</small></span></p>
-              <p class="node-file s3"><svg class="icon check" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>holiday-video.mp4<small>Received and verified</small></span></p>
-            </div>
-          </div>
-        </div>
+      <div class="window">
+        <div class="window-bar"><span class="lights"><i></i><i></i><i></i></span><span>Example transfer</span><button id="stage-send" type="button">Send it now</button></div>
+        <canvas id="stage" class="stage" role="img" aria-label="Animation: a video breaks into particles on a laptop, crosses to a phone, and reassembles there"></canvas>
+        <div class="stage-foot"><div class="meter"><i id="stage-bar"></i></div><p id="stage-caption" aria-hidden="true"></p></div>
       </div>
     </section>
 
@@ -83,8 +67,8 @@
             <p>Files travel through a WebRTC data channel between the two browsers.</p>
           </article>
 
-          <article class="tile w5">
-            <div class="art qr-art"><span class="scan"><img id="site-qr" alt="QR code that opens DropFile on your phone" width="132" height="132"><i></i></span><p>Scan to open DropFile on your phone</p></div>
+          <article class="tile w5 pairing">
+            <div class="art qr-art"><span class="plate"><canvas id="site-qr" role="img" aria-label="QR code that opens DropFile on your phone"></canvas></span><p>Scan to open DropFile on your phone</p></div>
             <h3>Pair in seconds</h3>
             <p>Scan a code, open a link, or type eight characters. Each code works once and expires in five minutes.</p>
           </article>
@@ -108,9 +92,18 @@
           </article>
 
           <article id="security" class="tile w8">
-            <div class="ledger">
-              <div><h3>What our server sees</h3><ul><li>Connection details, including IP addresses</li><li>Held in memory only while you’re connected</li></ul></div>
-              <div><h3>What it never sees</h3><ul class="never"><li>Your files or their names</li><li>Your messages</li></ul></div>
+            <div class="privacy">
+              <div>
+                <h3>What our server sees</h3>
+                <p>Only what your browsers need to find each other, held in memory while you’re connected. Flip the view to compare.</p>
+              </div>
+              <div class="views">
+                <input type="radio" name="view" id="view-you" checked><label for="view-you">You see</label>
+                <input type="radio" name="view" id="view-server"><label for="view-server">Server sees</label>
+                <span class="thumb"></span>
+                <ul class="yours"><li>holiday-video.mp4</li><li>240 MB</li><li>“See you at 6!”</li></ul>
+                <ul class="theirs"><li>Two IP addresses</li><li>A one-time code</li><li>No files, names or messages</li></ul>
+              </div>
             </div>
           </article>
 

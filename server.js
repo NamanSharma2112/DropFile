@@ -19,6 +19,7 @@ const PAGES = {
   '/style.css': ['style.css', 'text/css'],
   '/home.js': ['home.js', 'text/javascript'],
   '/app.js': ['app.js', 'text/javascript'],
+  '/particles.js': ['particles.js', 'text/javascript'],
   '/sha256.js': ['sha256.js', 'text/javascript'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
   '/fonts/geist.woff2': ['fonts/geist.woff2', 'font/woff2'],
@@ -80,10 +81,14 @@ async function handleRequest(req, res) {
     }));
   }
 
-  if (url.pathname === '/qr.svg') {
+  if (url.pathname === '/qr.json') {
     const text = url.searchParams.get('text') ?? '';
     if (!text || text.length > 300) return send(400, 'text/plain', 'Bad request');
-    return send(200, 'image/svg+xml', await QRCode.toString(text, { type: 'svg', margin: 2 }));
+    const { modules } = QRCode.create(text);
+    return send(200, 'application/json', JSON.stringify({
+      size: modules.size,
+      cells: Array.from(modules.data, (dark) => (dark ? '1' : '0')).join(''),
+    }));
   }
 
   const page = Object.hasOwn(PAGES, url.pathname) && PAGES[url.pathname];

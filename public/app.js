@@ -1,3 +1,4 @@
+import { dotField, fetchQr, particleQr } from './particles.js';
 import { Sha256 } from './sha256.js';
 
 const BLOCK = 1024 * 1024; // read from disk and acknowledged in 1 MB steps
@@ -18,6 +19,8 @@ let connected = false;
 let ended = false;
 let expiryTimer;
 let connectTimer;
+let qr = null;
+let scattering = Promise.resolve(); // the QR code breaking up once a device joins
 
 // ---------- Views ----------
 
@@ -134,8 +137,7 @@ const addCandidate = (candidate) => pc.addIceCandidate(candidate).catch(console.
 
 function showPairing(code, ttl) {
   const invite = `${config.lanOrigin ?? location.origin}/transfer#${code}`;
-  $('qr').src = `/qr.svg?text=${encodeURIComponent(invite)}`;
-  $('code').textContent = `${code.slice(0, 4)}-${code.slice(4)}`;
+  showCode(code);
   $('lan-note').hidden = !config.lanOrigin;
   const expires = Date.now() + ttl;
   const tick = () => {
@@ -154,6 +156,30 @@ function showPairing(code, ttl) {
   };
   setStatus('Waiting for the other device');
   show('pair');
+  // The code and link still work if the QR code can't load.
+  fetchQr(invite).then((data) => {
+    qr = particleQr($('qr'), data);
+    if (!pc) qr.form();
+  }).catch(console.warn);
+}
+
+// Each character rolls into place a beat after the last.
+function showCode(code) {
+  const text = `${code.slice(0, 4)}-${code.slice(4)}`;
+  $('code').replaceChildren(...[...text].map((character, index) => {
+    const span = element('span', '', character);
+    span.style.animationDelay = `${500 + index * 45}ms`;
+    return span;
+  }));
+  $('code').onclick = async () => {
+    if (await copy(text)) {
+      $('code-hint').textContent = 'Code copied';
+      $('code').animate({ transform: ['scale(1)', 'scale(0.97)', 'scale(1)'] }, { duration: 180, easing: 'ease' });
+    } else {
+      getSelection().selectAllChildren($('code'));
+      $('code-hint').textContent = 'Code selected, ready to copy';
+    }
+  };
 }
 
 async function copy(text) {
@@ -170,7 +196,8 @@ async function copy(text) {
 function createPeer() {
   clearInterval(expiryTimer);
   setStatus('Connecting');
-  show('connecting');
+  if (qr) scattering = qr.burst();
+  scattering.then(() => { if (!connected && !ended) show('connecting'); });
   pc = new RTCPeerConnection({ iceServers: config.iceServers });
   pc.onicecandidate = ({ candidate }) => {
     if (candidate) sendSignal({ type: 'signal', data: { candidate } });
@@ -209,7 +236,7 @@ function onOpen() {
   clearTimeout(connectTimer);
   control({ t: 'hello', name: deviceName() });
   setStatus('Connected', true);
-  show('room');
+  scattering.then(() => { if (!ended) show('room'); });
   describeRoute();
 }
 
@@ -681,10 +708,18 @@ $('join-form').onsubmit = (event) => {
   const code = cleanCode($('join-code').value);
   if (code) location.hash = code; // handled by hashchange
 };
+const field = dotField($('field'), { gap: 22, reach: 120 });
+function rippleDrop(event) {
+  const box = $('drop').getBoundingClientRect();
+  field.ripple(event?.clientX ?? box.left + box.width / 2, event?.clientY ?? box.top + box.height / 2, 700);
+}
+addEventListener('pointermove', (event) => field.move(event.clientX, event.clientY));
+
 addEventListener('hashchange', () => location.reload());
 
 $('file-input').onchange = (event) => {
   showNotice('');
+  if (event.target.files.length) rippleDrop();
   offerFiles([...event.target.files]);
   event.target.value = ''; // allow picking the same file again
 };
@@ -702,15 +737,20 @@ addEventListener('dragover', (event) => {
   if (!event.dataTransfer.types.includes('Files')) return;
   event.preventDefault();
   document.body.classList.toggle('dragging', connected);
+  field.move(event.clientX, event.clientY, true); // dots gather under the file
 });
 addEventListener('dragleave', (event) => {
-  if (!event.relatedTarget) document.body.classList.remove('dragging');
+  if (event.relatedTarget) return;
+  document.body.classList.remove('dragging');
+  field.leave();
 });
 addEventListener('drop', (event) => {
   if (!event.dataTransfer.types.includes('Files')) return;
   event.preventDefault();
   document.body.classList.remove('dragging');
+  field.leave();
   if (!connected) return;
+  rippleDrop(event);
   const entries = [...event.dataTransfer.items].filter((entry) => entry.kind === 'file');
   const files = entries.filter((entry) => !entry.webkitGetAsEntry?.()?.isDirectory).map((entry) => entry.getAsFile());
   showNotice(files.length < entries.length ? 'Folders can’t be sent. Zip the folder first, then send the zip.' : '');
