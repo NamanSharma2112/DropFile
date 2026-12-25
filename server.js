@@ -20,11 +20,13 @@ const PAGES = {
   '/home.js': ['home.js', 'text/javascript'],
   '/app.js': ['app.js', 'text/javascript'],
   '/particles.js': ['particles.js', 'text/javascript'],
+  '/iso.js': ['iso.js', 'text/javascript'],
+  '/scenes.js': ['scenes.js', 'text/javascript'],
   '/signaling.js': ['signaling.js', 'text/javascript'],
   '/sha256.js': ['sha256.js', 'text/javascript'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
-  '/fonts/geist.woff2': ['fonts/geist.woff2', 'font/woff2'],
-  '/fonts/geist-mono.woff2': ['fonts/geist-mono.woff2', 'font/woff2'],
+  '/fonts/plex-sans.woff2': ['fonts/plex-sans.woff2', 'font/woff2'],
+  '/fonts/plex-mono.woff2': ['fonts/plex-mono.woff2', 'font/woff2'],
 };
 
 const HEADERS = {

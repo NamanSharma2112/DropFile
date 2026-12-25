@@ -4,34 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Transfer | DropFile</title>
-  <meta name="theme-color" content="#0e0e10">
+  <meta name="theme-color" content="#f7f7f8">
   <meta name="robots" content="noindex">
   <link rel="icon" href="/icon.svg">
+  <link rel="preload" href="/fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body class="app">
-  <header class="top"><div class="bar wrap">
-    <a class="brand" href="/">DropFile<i class="dot"></i></a>
+  <header class="top"><div class="bar">
+    <a class="brand" href="/"><img src="/icon.svg" alt="" width="22" height="22">DropFile</a>
     <p id="status" class="status" role="status">Starting</p>
   </div></header>
 
   <main class="wrap narrow">
     <noscript><p>DropFile needs JavaScript to connect your devices.</p></noscript>
+    <canvas id="link" class="link" aria-hidden="true"></canvas>
 
     <section id="view-pair" hidden>
       <h1>Connect your other device</h1>
       <p class="muted">Scan the QR code with it, or open DropFile there and type the code.</p>
       <div class="pair">
         <div class="plate big"><canvas id="qr" role="img" aria-label="QR code for the invite link"></canvas></div>
-        <div>
+        <div class="pair-text">
+          <p class="muted">One-time code</p>
           <button id="code" class="code" type="button"></button>
           <p id="code-hint" class="muted" role="status">Tap the code to copy it</p>
-          <p id="expiry" class="muted"></p>
           <button id="share" class="button">Copy invite link</button>
-          <p id="lan-note" class="muted" hidden>The other device must be on the same network as this computer.</p>
+          <p id="expiry" class="muted"></p>
         </div>
       </div>
+      <p id="lan-note" class="muted" hidden>The other device must be on the same network as this computer.</p>
       <form id="join-form" class="code-form">
         <label for="join-code">Or enter the code shown on the other device</label>
         <div class="field">
@@ -42,25 +45,15 @@
     </section>
 
     <section id="view-connecting">
-      <div class="link-mark seeking" aria-hidden="true">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M5 5h14v10H5zM2 19h20"/></svg>
-        <span class="wire"><i><b></b></i></span>
-        <svg class="icon" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></svg>
-      </div>
       <h1>Connecting</h1>
       <p class="muted">This usually takes a few seconds.</p>
     </section>
 
     <section id="view-room" hidden>
-      <div class="link-mark linked" aria-hidden="true">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M5 5h14v10H5zM2 19h20"/></svg>
-        <span class="wire"><i><b></b></i></span>
-        <svg class="icon" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></svg>
-      </div>
       <h1>Connected to <span id="peer-name">the other device</span></h1>
       <p id="route" class="muted"></p>
       <label id="drop" class="drop">
-        <canvas id="field" class="field-canvas" aria-hidden="true"></canvas>
+        <canvas id="carton" aria-hidden="true"></canvas>
         <input id="file-input" type="file" multiple>
         <strong>Choose files to send</strong>
         <span>or drop them anywhere on this page</span>

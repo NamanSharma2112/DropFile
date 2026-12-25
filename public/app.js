@@ -1,4 +1,5 @@
-import { dotField, fetchQr, particleQr } from './particles.js';
+import { fetchQr, particleQr } from './particles.js';
+import { cartonScene, connectionScene } from './scenes.js';
 import { Sha256 } from './sha256.js';
 import { openSignaling } from './signaling.js';
 
@@ -13,6 +14,8 @@ const SIGNALING_LINGER = 15_000; // lets late network routes arrive before we ha
 const $ = (id) => document.getElementById(id);
 const outgoing = new Map();
 const incoming = new Map();
+const link = connectionScene($('link'));
+const carton = cartonScene($('carton'));
 let config;
 let signaling;
 let pc;
@@ -28,6 +31,9 @@ let scattering = Promise.resolve(); // the QR code breaking up once a device joi
 
 function show(view) {
   for (const name of ['pair', 'connecting', 'room', 'ended']) $(`view-${name}`).hidden = name !== view;
+  $('link').hidden = view !== 'connecting' && view !== 'room';
+  if (view === 'connecting') link.seek();
+  if (view === 'room') link.linked();
 }
 
 function setStatus(text, on = false) {
@@ -650,6 +656,17 @@ function renderSoon(item) {
   }
   item.view.info.textContent = infoText(item);
   setProgress(item);
+  mirror(item);
+}
+
+// The illustration follows one file at a time.
+let mirrored = null;
+function mirror(item) {
+  if (item.state === 'active' && (!mirrored || isFinal(mirrored))) mirrored = item;
+  if (item !== mirrored) return;
+  if (item.state === 'active') link.progress(item.size ? item.moved / item.size : 0, Boolean(item.incoming));
+  else if (item.state === 'done') link.done();
+  else if (item.state === 'failed') link.clear();
 }
 
 function render(item) {
@@ -658,6 +675,7 @@ function render(item) {
   info.textContent = infoText(item);
   progress.hidden = item.state !== 'active';
   setProgress(item);
+  mirror(item);
 
   const cancelButton = () => button('Cancel', () => cancel(item, 'Cancelled', 'Cancelled by the other device'), true);
   if (item.state === 'offered' && item.incoming) {
@@ -708,18 +726,21 @@ $('join-form').onsubmit = (event) => {
   const code = cleanCode($('join-code').value);
   if (code) location.hash = code; // handled by hashchange
 };
-const field = dotField($('field'), { gap: 22, reach: 120 });
-function rippleDrop(event) {
-  const box = $('drop').getBoundingClientRect();
-  field.ripple(event?.clientX ?? box.left + box.width / 2, event?.clientY ?? box.top + box.height / 2, 700);
+// The carton opens for a dragged file, and briefly when files are picked.
+let closing;
+function flashCarton() {
+  clearTimeout(closing);
+  carton.set(true);
+  closing = setTimeout(() => carton.set(false), 1100);
 }
-addEventListener('pointermove', (event) => field.move(event.clientX, event.clientY));
+$('drop').addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') carton.to('hover', 1, 350); });
+$('drop').addEventListener('pointerleave', () => carton.to('hover', 0, 350));
 
 addEventListener('hashchange', () => location.reload());
 
 $('file-input').onchange = (event) => {
   showNotice('');
-  if (event.target.files.length) rippleDrop();
+  if (event.target.files.length) flashCarton();
   offerFiles([...event.target.files]);
   event.target.value = ''; // allow picking the same file again
 };
@@ -737,20 +758,19 @@ addEventListener('dragover', (event) => {
   if (!event.dataTransfer.types.includes('Files')) return;
   event.preventDefault();
   document.body.classList.toggle('dragging', connected);
-  field.move(event.clientX, event.clientY, true); // dots gather under the file
+  if (connected) carton.set(true);
 });
 addEventListener('dragleave', (event) => {
   if (event.relatedTarget) return;
   document.body.classList.remove('dragging');
-  field.leave();
+  carton.set(false);
 });
 addEventListener('drop', (event) => {
   if (!event.dataTransfer.types.includes('Files')) return;
   event.preventDefault();
   document.body.classList.remove('dragging');
-  field.leave();
   if (!connected) return;
-  rippleDrop(event);
+  flashCarton();
   const entries = [...event.dataTransfer.items].filter((entry) => entry.kind === 'file');
   const files = entries.filter((entry) => !entry.webkitGetAsEntry?.()?.isDirectory).map((entry) => entry.getAsFile());
   showNotice(files.length < entries.length ? 'Folders can’t be sent. Zip the folder first, then send the zip.' : '');

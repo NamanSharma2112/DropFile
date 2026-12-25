@@ -5,135 +5,140 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DropFile: send files straight between devices</title>
   <meta name="description" content="Send files from one device to another, browser to browser. No account, no app, no upload.">
-  <meta name="theme-color" content="#0e0e10">
+  <meta name="theme-color" content="#f7f7f8">
   <link rel="icon" href="/icon.svg">
-  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/home.js"></script>
 </head>
 <body>
   <svg hidden>
-    <symbol id="i-laptop" viewBox="0 0 24 24"><path d="M5 5h14v10H5zM2 19h20"/></symbol>
-    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></symbol>
-    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
-    <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.3 9 4.6 4.6 0 0 0 7 18zM4 4l16 16"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.200-5.100M7 3v4h4"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></symbol>
   </svg>
 
+  <a class="skip" href="#main">Skip to content</a>
+  <i id="top" aria-hidden="true"></i>
   <header class="top">
-    <div class="bar wrap">
-      <a class="brand" href="/">DropFile<i class="dot"></i></a>
-      <nav><a href="#how">How it works</a><a href="#security">Security</a><a href="#questions">Questions</a></nav>
+    <div class="bar">
+      <a class="brand" href="/"><img src="/icon.svg" alt="" width="22" height="22">DropFile</a>
+      <nav aria-label="Main"><a href="#how">How it works</a><a href="#features">Features</a><a href="#security">Privacy</a><a href="#questions">Questions</a></nav>
       <a class="button small" href="/transfer">Launch app</a>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <section class="hero wrap">
-      <canvas id="field" class="field-canvas" aria-hidden="true"></canvas>
-      <p class="pill"><i class="dot"></i>Browser to browser</p>
-      <h1><span>Send files device to device.</span> <span class="dim">Skip the cloud entirely.</span></h1>
-      <p class="lead">DropFile links two browsers over encrypted WebRTC, so your files go from one to the other without being uploaded. No app and no account.</p>
-      <a class="button big" href="/transfer">Start a transfer <svg class="icon"><use href="#i-arrow"/></svg></a>
-      <form id="code-form" class="code-form">
-        <label for="code">Have a code from another device?</label>
-        <div class="field">
-          <input id="code" name="code" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-          <button class="button quiet">Connect</button>
+      <div class="hero-text">
+        <h1><span>Files that go</span> <span>straight across.</span></h1>
+        <p class="lead">Link two browsers and send anything from one device to the other. No upload, no app and no account.</p>
+        <div class="actions">
+          <a class="button" href="/transfer">Start a transfer</a>
+          <a class="button quiet" href="#how">See how it works</a>
         </div>
-      </form>
+        <form id="code-form" class="code-form">
+          <label for="code">Have a code from another device?</label>
+          <div class="field">
+            <input id="code" name="code" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+            <button class="button quiet">Connect</button>
+          </div>
+        </form>
+      </div>
+      <figure class="figure">
+        <div class="frame"><canvas id="stage" role="img" aria-label="Illustration: a file on a laptop breaks into small blocks, crosses to a phone and is put back together there"></canvas></div>
+        <figcaption>
+          <div>
+            <p class="figure-title">Laptop to phone</p>
+            <p id="stage-caption" aria-hidden="true"><span>Click to send the file across</span></p>
+            <p class="hint"><svg class="icon"><use href="#i-turn"/></svg>Drag to turn</p>
+          </div>
+          <button id="stage-send" class="button quiet small" type="button">Send again</button>
+        </figcaption>
+        <div class="meter"><i id="stage-bar"></i></div>
+      </figure>
+    </section>
 
-      <div class="window">
-        <div class="window-bar"><span class="lights"><i></i><i></i><i></i></span><span>Example transfer</span><button id="stage-send" type="button">Send it now</button></div>
-        <canvas id="stage" class="stage" role="img" aria-label="Animation: a video breaks into particles on a laptop, crosses to a phone, and reassembles there"></canvas>
-        <div class="stage-foot"><div class="meter"><i id="stage-bar"></i></div><p id="stage-caption" aria-hidden="true"></p></div>
+    <section id="how" class="band wrap">
+      <header class="intro"><h2>Four steps, one direct line</h2><p>What happens between opening the page and having the file.</p></header>
+      <div class="walk">
+        <ol id="steps" class="steps">
+          <li class="on"><h3>Pair the two devices</h3><p>Scan a QR code, open a link or type eight characters. Each code works once and expires in five minutes.</p></li>
+          <li><h3>Approve the file</h3><p>The other device sees its name and size first. Nothing moves until someone there accepts.</p></li>
+          <li><h3>It crosses in pieces</h3><p>The file travels over an encrypted WebRTC channel from one browser to the other, without being stored on the way.</p></li>
+          <li><h3>Every byte is checked</h3><p>Size and SHA-256 fingerprint must match the original. If they don’t, the file is discarded.</p></li>
+        </ol>
+        <div class="walk-figure"><canvas id="walk" role="img" aria-label="Illustration of the current step, between a laptop and a phone"></canvas></div>
       </div>
     </section>
 
-    <section id="how" class="band">
-      <div class="wrap">
-        <h2>Everything it does, at a glance</h2>
-        <div class="bento">
-          <article class="tile w7">
-            <div class="art route-art">
-              <span class="chip"><svg class="icon"><use href="#i-laptop"/></svg></span>
-              <span class="wire"><i><b></b></i></span>
-              <span class="chip"><svg class="icon"><use href="#i-phone"/></svg></span>
-              <span class="skipped"><svg class="icon"><use href="#i-cloud-off"/></svg>No cloud storage</span>
+    <section id="features" class="band wrap">
+      <header class="intro"><h2>Small parts, each with one job</h2><p>Hover an object to wake it, click to use it, drag to turn it.</p></header>
+      <div class="bento">
+        <article class="tile w7">
+          <canvas data-scene="plug" role="img" aria-label="Illustration: a plug slides into a socket"></canvas>
+          <div class="tile-text"><h3>Straight from A to B</h3><p>One browser connects to the other. There is no cloud folder in the middle.</p></div>
+        </article>
+
+        <article class="tile w5 pairing">
+          <div class="qr-art"><span class="plate"><canvas id="site-qr" role="img" aria-label="QR code that opens DropFile on your phone"></canvas></span></div>
+          <div class="tile-text"><h3>Scan to pair</h3><p>Try it: this code opens DropFile on your phone.</p></div>
+        </article>
+
+        <article class="tile w4">
+          <canvas data-scene="gate" role="img" aria-label="Illustration: a barrier lifts to let a parcel through"></canvas>
+          <div class="tile-text"><h3>You approve each file</h3><p>Accept, decline, or take the whole batch at once.</p></div>
+        </article>
+
+        <article class="tile w4">
+          <canvas data-scene="stamp" role="img" aria-label="Illustration: a stamp leaves a check mark on a box"></canvas>
+          <div class="tile-text"><h3>Checked on arrival</h3><p>What lands is the same as what was sent, or you’re told.</p></div>
+        </article>
+
+        <article class="tile w4">
+          <canvas data-scene="note" role="img" aria-label="Illustration: a note rises out of a holder"></canvas>
+          <div class="tile-text"><h3>Text and links too</h3><p>Move a note or a URL across without emailing yourself.</p></div>
+        </article>
+
+        <article id="security" class="tile w8 privacy">
+          <div class="tile-text">
+            <h3>Open the server drawer</h3>
+            <p>The server only introduces your browsers to each other. Compare what each side knows.</p>
+            <div class="views">
+              <input type="radio" name="view" id="view-you" checked><label for="view-you">You see</label>
+              <input type="radio" name="view" id="view-server"><label for="view-server">Server sees</label>
+              <span class="thumb"></span>
+              <ul class="yours"><li>holiday-video.mp4</li><li>240 MB</li><li>“See you at 6!”</li></ul>
+              <ul class="theirs"><li>Two IP addresses</li><li>A one-time code</li><li>No files, names or messages</li></ul>
             </div>
-            <h3>Straight from A to B</h3>
-            <p>Files travel through a WebRTC data channel between the two browsers.</p>
-          </article>
+          </div>
+          <canvas id="server" role="img" aria-label="Illustration: a server with a drawer that holds only a small tag"></canvas>
+        </article>
 
-          <article class="tile w5 pairing">
-            <div class="art qr-art"><span class="plate"><canvas id="site-qr" role="img" aria-label="QR code that opens DropFile on your phone"></canvas></span><p>Scan to open DropFile on your phone</p></div>
-            <h3>Pair in seconds</h3>
-            <p>Scan a code, open a link, or type eight characters. Each code works once and expires in five minutes.</p>
-          </article>
-
-          <article class="tile w4">
-            <div class="art"><div class="mock"><span>photos.zip<small>84 MB</small></span><b class="yes">Accept</b><b>Decline</b></div></div>
-            <h3>You approve each file</h3>
-            <p>See the name and size first. Nothing moves until you accept.</p>
-          </article>
-
-          <article class="tile w4">
-            <div class="art hashes"><p><span>Sent</span>9f86d081…0a08</p><p><span>Received</span>9f86d081…0a08</p><p class="ok"><svg class="icon check" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Match</p></div>
-            <h3>Checked on arrival</h3>
-            <p>Size and SHA-256 must match, or the file is discarded.</p>
-          </article>
-
-          <article class="tile w4">
-            <div class="art"><div class="bubble">https://maps.example/cafe</div><div class="bubble mine">See you at 6!</div></div>
-            <h3>Text and links too</h3>
-            <p>Move a note or a URL across without emailing yourself.</p>
-          </article>
-
-          <article id="security" class="tile w8">
-            <div class="privacy">
-              <div>
-                <h3>What our server sees</h3>
-                <p>Only what your browsers need to find each other. We don’t save it. Flip the view to compare.</p>
-              </div>
-              <div class="views">
-                <input type="radio" name="view" id="view-you" checked><label for="view-you">You see</label>
-                <input type="radio" name="view" id="view-server"><label for="view-server">Server sees</label>
-                <span class="thumb"></span>
-                <ul class="yours"><li>holiday-video.mp4</li><li>240 MB</li><li>“See you at 6!”</li></ul>
-                <ul class="theirs"><li>Two IP addresses</li><li>A one-time code</li><li>No files, names or messages</li></ul>
-              </div>
-            </div>
-          </article>
-
-          <article class="tile w4">
-            <p class="figure">No size cap</p>
-            <p>Chrome and Edge on a computer save big files straight to disk. Elsewhere, the receiving device’s memory is the limit.</p>
-          </article>
-        </div>
+        <article class="tile w4">
+          <canvas data-scene="stack" role="img" aria-label="Illustration: crates piling up"></canvas>
+          <div class="tile-text"><h3>No size cap</h3><p>Chrome and Edge on a computer save big files straight to disk. Elsewhere, the device’s memory is the limit.</p></div>
+        </article>
       </div>
     </section>
 
-    <section id="questions" class="band">
-      <div class="wrap mid">
-        <h2>Questions</h2>
-        <div class="faq">
-          <details><summary>Do both devices have to stay open?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>Yes. There is no stored copy to pick up later, so keep both pages open until the transfer finishes.</p></details>
-          <details><summary>Do they need to be on the same Wi-Fi?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>No, though the same network is usually fastest. Some company and mobile networks block direct connections. Those need a relay, which passes along data it cannot decrypt.</p></details>
-          <details><summary>Do I need to install anything?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>No. Any current version of Chrome, Edge, Firefox or Safari will do.</p></details>
-        </div>
+    <section id="questions" class="band wrap split">
+      <header class="intro"><h2>Questions</h2></header>
+      <div class="faq">
+        <details><summary>Do both devices have to stay open?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>Yes. There is no stored copy to pick up later, so keep both pages open until the transfer finishes.</p></details>
+        <details><summary>Do they need to be on the same Wi-Fi?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>No, though the same network is usually fastest. Some company and mobile networks block direct connections. Those need a relay, which passes along data it cannot decrypt.</p></details>
+        <details><summary>Do I need to install anything?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>No. Any current version of Chrome, Edge, Firefox or Safari will do.</p></details>
       </div>
     </section>
 
-    <section class="band">
-      <div class="wrap mid final">
-        <h2>Got something to send?</h2>
-        <p>Open DropFile on both devices and you’re ready.</p>
-        <a class="button big" href="/transfer">Start a transfer <svg class="icon"><use href="#i-arrow"/></svg></a>
-      </div>
+    <section class="band wrap final">
+      <canvas id="final" role="img" aria-label="Illustration: a carton opens with a file inside"></canvas>
+      <h2>Got something to send?</h2>
+      <p>Open DropFile on both devices and you’re ready.</p>
+      <a class="button" href="/transfer">Start a transfer <svg class="icon"><use href="#i-arrow"/></svg></a>
     </section>
   </main>
-  <footer class="top"><div class="bar wrap"><span class="brand">DropFile<i class="dot"></i></span><a href="/transfer">Start a transfer</a></div></footer>
+  <footer class="wrap"><span class="brand"><img src="/icon.svg" alt="" width="20" height="20">DropFile</span><span>Browser to browser, nothing in between.</span><a href="/transfer">Start a transfer</a></footer>
 </body>
 </html>
