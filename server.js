@@ -21,6 +21,8 @@ const PAGES = {
   '/app.js': ['app.js', 'text/javascript'],
   '/sha256.js': ['sha256.js', 'text/javascript'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
+  '/fonts/geist.woff2': ['fonts/geist.woff2', 'font/woff2'],
+  '/fonts/geist-mono.woff2': ['fonts/geist-mono.woff2', 'font/woff2'],
 };
 
 const HEADERS = {
@@ -87,7 +89,7 @@ async function handleRequest(req, res) {
   const page = Object.hasOwn(PAGES, url.pathname) && PAGES[url.pathname];
   if (!page) return send(404, 'text/plain', 'Not found');
   const body = await readFile(new URL(`./public/${page[0]}`, import.meta.url));
-  send(200, `${page[1]}; charset=utf-8`, body);
+  send(200, page[1].startsWith('text/') ? `${page[1]}; charset=utf-8` : page[1], body);
 }
 
 export function createApp({ roomTtlMs = 5 * 60_000 } = {}) {

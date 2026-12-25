@@ -4,27 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Transfer | DropFile</title>
-  <meta name="theme-color" content="#101624">
+  <meta name="theme-color" content="#0e0e10">
   <meta name="robots" content="noindex">
   <link rel="icon" href="/icon.svg">
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body class="app">
-  <header class="bar wrap">
-    <a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28">DropFile</a>
+  <header class="top"><div class="bar wrap">
+    <a class="brand" href="/">DropFile<i class="dot"></i></a>
     <p id="status" class="status" role="status">Starting</p>
-  </header>
+  </div></header>
 
   <main class="wrap narrow">
     <noscript><p>DropFile needs JavaScript to connect your devices.</p></noscript>
 
     <section id="view-pair" hidden>
       <h1>Connect your other device</h1>
+      <p class="muted">Scan the QR code with it, or open DropFile there and type the code.</p>
       <div class="pair">
         <img id="qr" class="qr" alt="QR code for the invite link" width="232" height="232">
         <div>
-          <p>Scan this with the other device’s camera, or open DropFile there and type this code:</p>
           <p id="code" class="code"></p>
           <p id="expiry" class="muted"></p>
           <button id="share" class="button">Copy invite link</button>
@@ -41,11 +41,21 @@
     </section>
 
     <section id="view-connecting">
+      <div class="link-mark seeking" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M5 5h14v10H5zM2 19h20"/></svg>
+        <span class="wire"><i><b></b></i></span>
+        <svg class="icon" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></svg>
+      </div>
       <h1>Connecting</h1>
       <p class="muted">This usually takes a few seconds.</p>
     </section>
 
     <section id="view-room" hidden>
+      <div class="link-mark linked" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M5 5h14v10H5zM2 19h20"/></svg>
+        <span class="wire"><i><b></b></i></span>
+        <svg class="icon" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></svg>
+      </div>
       <h1>Connected to <span id="peer-name">the other device</span></h1>
       <p id="route" class="muted"></p>
       <label id="drop" class="drop">

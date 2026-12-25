@@ -5,70 +5,142 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DropFile: send files straight between devices</title>
   <meta name="description" content="Send files from one device to another, browser to browser. No account, no app, no upload.">
-  <meta name="theme-color" content="#101624">
+  <meta name="theme-color" content="#0e0e10">
   <link rel="icon" href="/icon.svg">
+  <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/home.js"></script>
 </head>
 <body>
-  <header class="bar wrap">
-    <a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28">DropFile</a>
-    <nav><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#questions">Questions</a></nav>
-    <a class="button small" href="/transfer">Open DropFile</a>
+  <svg hidden>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><path d="M5 5h14v10H5zM2 19h20"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+    <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.3 9 4.6 4.6 0 0 0 7 18zM4 4l16 16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  </svg>
+
+  <header class="top">
+    <div class="bar wrap">
+      <a class="brand" href="/">DropFile<i class="dot"></i></a>
+      <nav><a href="#how">How it works</a><a href="#security">Security</a><a href="#questions">Questions</a></nav>
+      <a class="button small" href="/transfer">Launch app</a>
+    </div>
   </header>
 
   <main>
     <section class="hero wrap">
-      <div>
-        <h1>From this device to that one. Nothing in between.</h1>
-        <p class="lead">Open DropFile on both devices, scan a code, and send. Your files travel over an encrypted WebRTC link between the two browsers and are never uploaded to cloud storage.</p>
-        <a class="button" href="/transfer">Start a transfer</a>
-        <form id="code-form" class="code-form">
-          <label for="code">Have a code from another device?</label>
-          <div class="field">
-            <input id="code" name="code" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-            <button class="button quiet">Connect</button>
+      <p class="pill"><i class="dot"></i>Browser to browser</p>
+      <h1>Send files device to device. <span>Skip the cloud entirely.</span></h1>
+      <p class="lead">DropFile links two browsers over encrypted WebRTC, so your files go from one to the other without being uploaded. No app and no account.</p>
+      <a class="button big" href="/transfer">Start a transfer <svg class="icon"><use href="#i-arrow"/></svg></a>
+      <form id="code-form" class="code-form">
+        <label for="code">Have a code from another device?</label>
+        <div class="field">
+          <input id="code" name="code" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+          <button class="button quiet">Connect</button>
+        </div>
+      </form>
+
+      <div class="window" role="img" aria-label="Example: a laptop sending a 240 MB video straight to a phone">
+        <div class="window-bar"><span class="lights"><i></i><i></i><i></i></span><span>Example transfer</span><span class="ok"><i class="dot"></i>Connected</span></div>
+        <div class="window-body">
+          <div class="node">
+            <p class="node-top"><svg class="icon"><use href="#i-laptop"/></svg>Laptop<b>Sender</b></p>
+            <p class="node-file"><svg class="icon"><use href="#i-file"/></svg><span>holiday-video.mp4<small>240 MB</small></span></p>
           </div>
-        </form>
-      </div>
-      <svg class="link-art" viewBox="0 0 480 340" role="img" aria-label="A file moving directly from a laptop to a phone">
-        <rect class="device" x="16" y="70" width="230" height="150" rx="12"/>
-        <path class="device" d="M0 238h262l-14 18H14z"/>
-        <rect class="device" x="372" y="96" width="96" height="172" rx="16"/>
-        <path class="slot" d="M404 112h32"/>
-        <path id="route" class="route" d="M130 146C210 20 330 20 420 184"/>
-        <g class="sheet"><path d="M-17-22H7l10 10v34h-34z"/><path class="fold" d="M7-22v10h10"/></g>
-        <circle class="end" cx="420" cy="184" r="7"/>
-      </svg>
-    </section>
-
-    <section id="how" class="wrap">
-      <h2>How it works</h2>
-      <ol class="steps">
-        <li><h3>Pair</h3><p>Scan the QR code, open the invite link, or type the eight-character code. It works for one other device and expires after five minutes.</p></li>
-        <li><h3>Offer</h3><p>Either device can pick files or drop them in. The other one sees each name and size, and nothing moves until it accepts.</p></li>
-        <li><h3>Receive</h3><p>The file arrives in small pieces. Its size and SHA-256 fingerprint are checked before it is marked as received.</p></li>
-      </ol>
-    </section>
-
-    <section id="privacy" class="wrap split">
-      <h2>What our server sees, and what it doesn’t</h2>
-      <div class="ledger">
-        <div><h3>Sees</h3><p>The connection details your browsers swap to find each other, including IP addresses. They are held in memory while you pair and are not written to a database.</p></div>
-        <div><h3>Doesn’t see</h3><p>Your files, their names, or your messages. Those go through the encrypted channel between your two browsers.</p></div>
+          <div class="flow">
+            <div class="stack labels"><p class="s1">Waiting for a yes</p><p class="s2">Encrypted, direct</p><p class="s3">Fingerprints match</p></div>
+            <div class="carry"><svg class="icon"><use href="#i-file"/></svg></div>
+            <div class="meter"><i></i></div>
+          </div>
+          <div class="node">
+            <p class="node-top"><svg class="icon"><use href="#i-phone"/></svg>Phone<b>Receiver</b></p>
+            <div class="stack">
+              <p class="node-file s1"><span>holiday-video.mp4<small>Wants to send you this</small></span><b class="yes">Accept</b></p>
+              <p class="node-file s2"><svg class="icon"><use href="#i-file"/></svg><span>holiday-video.mp4<small>Receiving</small></span></p>
+              <p class="node-file s3"><svg class="icon check" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>holiday-video.mp4<small>Received and verified</small></span></p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="questions" class="wrap split">
-      <h2>Questions</h2>
-      <div class="faq">
-        <details><summary>How large a file can I send?</summary><p>There is no fixed limit. Chrome and Edge on a computer can write large files straight to disk. Other browsers hold the file until it finishes, so a very large one depends on the memory and storage of the receiving device.</p></details>
-        <details><summary>Do both devices have to stay open?</summary><p>Yes. There is no stored copy to pick up later, so keep both pages open until the transfer finishes.</p></details>
-        <details><summary>Do they need to be on the same Wi-Fi?</summary><p>No, though the same network is usually fastest. Some company and mobile networks block direct connections. Those need a relay, which passes along data it cannot decrypt.</p></details>
-        <details><summary>Do I need to install anything?</summary><p>No. Any current version of Chrome, Edge, Firefox or Safari will do.</p></details>
+    <section id="how" class="band">
+      <div class="wrap">
+        <h2>Everything it does, at a glance</h2>
+        <div class="bento">
+          <article class="tile w7">
+            <div class="art route-art">
+              <span class="chip"><svg class="icon"><use href="#i-laptop"/></svg></span>
+              <span class="wire"><i><b></b></i></span>
+              <span class="chip"><svg class="icon"><use href="#i-phone"/></svg></span>
+              <span class="skipped"><svg class="icon"><use href="#i-cloud-off"/></svg>No cloud storage</span>
+            </div>
+            <h3>Straight from A to B</h3>
+            <p>Files travel through a WebRTC data channel between the two browsers.</p>
+          </article>
+
+          <article class="tile w5">
+            <div class="art qr-art"><span class="scan"><img id="site-qr" alt="QR code that opens DropFile on your phone" width="132" height="132"><i></i></span><p>Scan to open DropFile on your phone</p></div>
+            <h3>Pair in seconds</h3>
+            <p>Scan a code, open a link, or type eight characters. Each code works once and expires in five minutes.</p>
+          </article>
+
+          <article class="tile w4">
+            <div class="art"><div class="mock"><span>photos.zip<small>84 MB</small></span><b class="yes">Accept</b><b>Decline</b></div></div>
+            <h3>You approve each file</h3>
+            <p>See the name and size first. Nothing moves until you accept.</p>
+          </article>
+
+          <article class="tile w4">
+            <div class="art hashes"><p><span>Sent</span>9f86d081…0a08</p><p><span>Received</span>9f86d081…0a08</p><p class="ok"><svg class="icon check" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>Match</p></div>
+            <h3>Checked on arrival</h3>
+            <p>Size and SHA-256 must match, or the file is discarded.</p>
+          </article>
+
+          <article class="tile w4">
+            <div class="art"><div class="bubble">https://maps.example/cafe</div><div class="bubble mine">See you at 6!</div></div>
+            <h3>Text and links too</h3>
+            <p>Move a note or a URL across without emailing yourself.</p>
+          </article>
+
+          <article id="security" class="tile w8">
+            <div class="ledger">
+              <div><h3>What our server sees</h3><ul><li>Connection details, including IP addresses</li><li>Held in memory only while you’re connected</li></ul></div>
+              <div><h3>What it never sees</h3><ul class="never"><li>Your files or their names</li><li>Your messages</li></ul></div>
+            </div>
+          </article>
+
+          <article class="tile w4">
+            <p class="figure">No size cap</p>
+            <p>Chrome and Edge on a computer save big files straight to disk. Elsewhere, the receiving device’s memory is the limit.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="questions" class="band">
+      <div class="wrap mid">
+        <h2>Questions</h2>
+        <div class="faq">
+          <details><summary>Do both devices have to stay open?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>Yes. There is no stored copy to pick up later, so keep both pages open until the transfer finishes.</p></details>
+          <details><summary>Do they need to be on the same Wi-Fi?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>No, though the same network is usually fastest. Some company and mobile networks block direct connections. Those need a relay, which passes along data it cannot decrypt.</p></details>
+          <details><summary>Do I need to install anything?<svg class="icon"><use href="#i-chevron"/></svg></summary><p>No. Any current version of Chrome, Edge, Firefox or Safari will do.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap mid final">
+        <h2>Got something to send?</h2>
+        <p>Open DropFile on both devices and you’re ready.</p>
+        <a class="button big" href="/transfer">Start a transfer <svg class="icon"><use href="#i-arrow"/></svg></a>
       </div>
     </section>
   </main>
-  <footer class="wrap"><span>DropFile</span><a href="/transfer">Start a transfer</a></footer>
+  <footer class="top"><div class="bar wrap"><span class="brand">DropFile<i class="dot"></i></span><a href="/transfer">Start a transfer</a></div></footer>
 </body>
 </html>

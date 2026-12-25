@@ -499,11 +499,43 @@ function element(tag, className, text) {
   return node;
 }
 
+function tick() {
+  const template = document.createElement('template');
+  template.innerHTML = '<svg class="icon check" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  return template.content.firstChild;
+}
+
 function button(text, onClick, quiet = false) {
   const node = element('button', `button small${quiet ? ' quiet' : ''}`, text);
   node.type = 'button';
   node.onclick = onClick;
   return node;
+}
+
+// Slides existing rows down to their new places instead of letting them jump.
+// Rows added in the same frame move together, and only the first few are measured.
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let rowTops = null;
+function insertRow(node) {
+  const list = $('list');
+  if (!rowTops && !reducedMotion.matches) {
+    const top = (child) => child.getBoundingClientRect().top;
+    rowTops = new Map([...list.children].slice(0, 12).map((child) => [child, top(child)]));
+    requestAnimationFrame(() => {
+      for (const [child, before] of rowTops) {
+        child.slide?.cancel();
+        const distance = before - top(child);
+        if (distance) {
+          child.slide = child.animate(
+            { transform: [`translateY(${distance}px)`, 'none'] },
+            { duration: 280, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+          );
+        }
+      }
+      rowTops = null;
+    });
+  }
+  list.prepend(node);
 }
 
 function row(name) {
@@ -513,15 +545,17 @@ function row(name) {
   const info = element('div', 'item-info');
   const actions = element('div', 'item-actions');
   main.append(element('div', 'item-name', name), info);
-  line.append(main, actions);
+  line.append(tick(), main, actions);
   node.append(line);
-  $('list').prepend(node);
+  insertRow(node);
   return { node, info, actions };
 }
 
 function addItem(item) {
   item.view = row(item.name);
-  item.view.progress = element('progress');
+  item.view.progress = element('div', 'progress');
+  item.view.progress.append(element('i'));
+  item.view.progress.setAttribute('role', 'progressbar');
   item.view.progress.setAttribute('aria-label', `Progress of ${item.name}`);
   item.view.node.append(item.view.progress);
   render(item);
@@ -571,6 +605,12 @@ function infoText(item) {
   return `${formatSize(item.moved)} of ${size}${speed}`;
 }
 
+function setProgress(item) {
+  const fraction = item.size ? item.moved / item.size : 0;
+  item.view.progress.firstChild.style.transform = `scaleX(${fraction})`;
+  item.view.progress.setAttribute('aria-valuenow', Math.round(fraction * 100));
+}
+
 function renderSoon(item) {
   const now = performance.now();
   item.sample ??= { time: now, moved: item.moved };
@@ -582,7 +622,7 @@ function renderSoon(item) {
     item.sample = { time: now, moved: item.moved };
   }
   item.view.info.textContent = infoText(item);
-  item.view.progress.value = item.moved / item.size;
+  setProgress(item);
 }
 
 function render(item) {
@@ -590,7 +630,7 @@ function render(item) {
   node.className = `item ${item.state}`;
   info.textContent = infoText(item);
   progress.hidden = item.state !== 'active';
-  progress.value = item.size ? item.moved / item.size : 0;
+  setProgress(item);
 
   const cancelButton = () => button('Cancel', () => cancel(item, 'Cancelled', 'Cancelled by the other device'), true);
   if (item.state === 'offered' && item.incoming) {
