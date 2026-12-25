@@ -160,6 +160,7 @@ footer a:hover { color: var(--text); }
 
 /* Transfer page */
 .app main { padding-block: 40px 88px; }
+.app header.top { position: static; } /* scrolls away instead of covering the illustration */
 .app .bar { padding-right: 12px; }
 .status { display: flex; align-items: center; gap: 8px; margin: 0; padding: 5px 14px; border-radius: 99px; background: var(--panel); color: var(--muted); font-size: .8rem; }
 .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #a9a9b2; }
