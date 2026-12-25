@@ -20,18 +20,27 @@ Open http://localhost:3000. The QR code uses your computer's LAN address, so a p
 
 ## How it works
 
-1. `server.js` serves the pages and pairs two browsers using a one-time, eight-character code that expires after five minutes. It relays only WebRTC connection details, held in memory.
+1. A one-time, eight-character code that expires after five minutes pairs two browsers, through `server.js` or Supabase Realtime. Only WebRTC connection details pass through it.
 2. The browsers open an encrypted data channel to each other.
 3. The receiver accepts each file. The sender streams it in chunks, pausing when the receiver falls behind.
 4. The receiver checks the size and SHA-256 hash before marking the file as received.
 
 ## Deploy
 
-Use a host that keeps **one** Node process running and supports WebSockets, such as Render, Railway, Fly.io or a VPS. Pairing state is in memory, so serverless hosts and multiple instances won't work. Serve it over HTTPS.
+**Vercel and Supabase (both have free plans).** Vercel serves the pages and Supabase Realtime pairs the devices. No database tables are needed.
+
+1. In a Supabase project, copy the project URL and the publishable key. Under Realtime settings, keep public access to channels allowed.
+2. Import this repository in Vercel. `vercel.json` holds the build settings.
+3. Add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` as environment variables, then deploy.
+
+Never use the Supabase secret or `service_role` key here: these values are sent to every visitor. Supabase pauses unused free projects, and pairing stops until you resume the project.
+
+**Any Node host.** Run `npm start` as **one** instance on a host that supports WebSockets, over HTTPS. Pairing then uses this server's memory and Supabase isn't needed.
 
 | Variable | Purpose |
 | --- | --- |
 | `PORT` | Port to listen on (default 3000) |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Pair through Supabase; required on Vercel |
 | `STUN_URLS` | Comma-separated STUN servers (default Google and Cloudflare) |
 | `TURN_URLS`, `TURN_USERNAME`, `TURN_CREDENTIAL` | Optional relay for networks that block direct connections |
 

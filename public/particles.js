@@ -154,6 +154,7 @@ export function dotField(canvas, { gap = 24, reach = 130 } = {}) {
   let frame = 0;
 
   function layout() {
+    if (!canvas.clientWidth) return;
     view = fit(canvas);
     dots = [];
     const columns = Math.floor(view.width / gap);
@@ -212,7 +213,7 @@ export function dotField(canvas, { gap = 24, reach = 130 } = {}) {
     if (ripples.length || Math.abs(target - heat) > 0.01) wake();
   }
   function wake() {
-    if (!frame && !still.matches) frame = requestAnimationFrame(step);
+    if (view && !frame && !still.matches) frame = requestAnimationFrame(step);
   }
   const local = (clientX, clientY) => {
     const box = canvas.getBoundingClientRect();
@@ -223,6 +224,7 @@ export function dotField(canvas, { gap = 24, reach = 130 } = {}) {
 
   return {
     move(clientX, clientY, pull = false) {
+      if (!view) return; // not shown yet
       const { x, y } = local(clientX, clientY);
       const active = x > -reach && y > -reach && x < view.width + reach && y < view.height + reach;
       if (!active && !pointer?.active) return;
@@ -286,6 +288,7 @@ export function transferStage(canvas, onPhase) {
   }
 
   function layout() {
+    if (!canvas.clientWidth) return; // hidden, or the page is going away
     view = fit(canvas);
     const { width, height } = view;
     const scale = Math.min(1, width / 760);

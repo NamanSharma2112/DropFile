@@ -1,5 +1,6 @@
 import { dotField, fetchQr, particleQr } from './particles.js';
 import { Sha256 } from './sha256.js';
+import { openSignaling } from './signaling.js';
 
 const BLOCK = 1024 * 1024; // read from disk and acknowledged in 1 MB steps
 const MAX_BUFFERED = 4 * BLOCK; // most data queued in the browser's send buffer
@@ -7,12 +8,13 @@ const MAX_UNACKED = 16 * BLOCK; // most data the receiver may still be writing
 const DISK_THRESHOLD = 256 * BLOCK; // above this, write to disk if the browser can
 const MAX_PENDING_OFFERS = 1000;
 const CONNECT_TIMEOUT = 30_000;
+const SIGNALING_LINGER = 15_000; // lets late network routes arrive before we hang up
 
 const $ = (id) => document.getElementById(id);
 const outgoing = new Map();
 const incoming = new Map();
 let config;
-let ws;
+let signaling;
 let pc;
 let channel;
 let connected = false;
@@ -43,7 +45,7 @@ function end(title, text) {
     if (!isFinal(item)) fail(item, 'Connection lost');
   }
   wake();
-  ws?.close();
+  signaling?.close();
   pc?.close();
   $('ended-title').textContent = title;
   $('ended-text').textContent = text;
@@ -71,24 +73,21 @@ async function start() {
   const code = cleanCode(location.hash);
   history.replaceState(null, '', '/transfer'); // codes work once, so a reload starts fresh
 
-  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/signal`);
-  ws.onopen = () => sendSignal(code ? { type: 'join', code } : { type: 'create' });
   let chain = Promise.resolve(); // signals must be applied in order
-  ws.onmessage = (event) => {
-    const message = JSON.parse(event.data);
-    chain = chain.then(() => onSignal(message)).catch((error) => {
-      console.error(error);
-      if (!connected) end('Couldn’t connect', 'Something went wrong while connecting the two devices.');
-    });
-  };
-  ws.onclose = () => {
-    // Once the devices are linked they no longer need the server.
-    if (!connected) end('Lost contact with DropFile', 'Check your internet connection, then try again.');
-  };
-}
-
-function sendSignal(message) {
-  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
+  signaling = openSignaling({
+    supabase: config.supabase,
+    code,
+    onMessage(message) {
+      chain = chain.then(() => onSignal(message)).catch((error) => {
+        console.error(error);
+        if (!connected) end('Couldn’t connect', 'Something went wrong while connecting the two devices.');
+      });
+    },
+    onLost() {
+      // Once the devices are linked they no longer need the server.
+      if (!connected) end('Lost contact with DropFile', 'Check your internet connection, then try again.');
+    },
+  });
 }
 
 let earlyCandidates = [];
@@ -101,7 +100,7 @@ async function onSignal(message) {
     createPeer();
     setupChannel(pc.createDataChannel('files'));
     await pc.setLocalDescription(await pc.createOffer());
-    return sendSignal({ type: 'signal', data: { description: pc.localDescription } });
+    return signaling.send({ description: pc.localDescription });
   }
   if (message.type === 'peer-left') {
     if (!connected) end('The other device left', 'It closed the page before the connection was ready.');
@@ -123,7 +122,7 @@ async function onSignal(message) {
       earlyCandidates = [];
       if (description.type === 'offer') {
         await pc.setLocalDescription(await pc.createAnswer());
-        sendSignal({ type: 'signal', data: { description: pc.localDescription } });
+        signaling.send({ description: pc.localDescription });
       }
     } else if (candidate) {
       if (pc.remoteDescription) await addCandidate(candidate);
@@ -200,7 +199,7 @@ function createPeer() {
   scattering.then(() => { if (!connected && !ended) show('connecting'); });
   pc = new RTCPeerConnection({ iceServers: config.iceServers });
   pc.onicecandidate = ({ candidate }) => {
-    if (candidate) sendSignal({ type: 'signal', data: { candidate } });
+    if (candidate) signaling.send({ candidate });
   };
   pc.ondatachannel = (event) => setupChannel(event.channel);
   const blocked = () => end('Couldn’t connect directly', 'One of the networks is blocking the connection. Try putting both devices on the same Wi-Fi.');
@@ -234,6 +233,7 @@ function onOpen() {
   if (connected || ended) return;
   connected = true;
   clearTimeout(connectTimer);
+  setTimeout(() => signaling.close(), SIGNALING_LINGER);
   control({ t: 'hello', name: deviceName() });
   setStatus('Connected', true);
   scattering.then(() => { if (!ended) show('room'); });
@@ -761,6 +761,9 @@ document.addEventListener('visibilitychange', updateWakeLock);
 addEventListener('beforeunload', (event) => {
   if (busy()) event.preventDefault();
 });
-addEventListener('pagehide', () => pc?.close()); // tells the other device right away
+addEventListener('pagehide', () => { // tells the other device right away
+  signaling?.close();
+  pc?.close();
+});
 
 start();

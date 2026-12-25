@@ -6,7 +6,7 @@ import { randomInt } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { WebSocketServer } from 'ws';
-import QRCode from 'qrcode';
+import { clientConfig, qrCells } from './lib/site.js';
 
 const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // no 0/O or 1/I
 const CODE_LENGTH = 8;
@@ -20,6 +20,7 @@ const PAGES = {
   '/home.js': ['home.js', 'text/javascript'],
   '/app.js': ['app.js', 'text/javascript'],
   '/particles.js': ['particles.js', 'text/javascript'],
+  '/signaling.js': ['signaling.js', 'text/javascript'],
   '/sha256.js': ['sha256.js', 'text/javascript'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
   '/fonts/geist.woff2': ['fonts/geist.woff2', 'font/woff2'],
@@ -33,18 +34,6 @@ const HEADERS = {
   'Referrer-Policy': 'no-referrer',
   'Cache-Control': 'no-cache',
 };
-
-function iceServers() {
-  const { STUN_URLS, TURN_URLS, TURN_USERNAME, TURN_CREDENTIAL } = process.env;
-  const split = (s) => s.split(',').map((u) => u.trim()).filter(Boolean);
-  const servers = [
-    { urls: split(STUN_URLS || 'stun:stun.l.google.com:19302,stun:stun.cloudflare.com:3478') },
-  ];
-  if (TURN_URLS) {
-    servers.push({ urls: split(TURN_URLS), username: TURN_USERNAME, credential: TURN_CREDENTIAL });
-  }
-  return servers;
-}
 
 function lanAddress() {
   for (const [name, addresses] of Object.entries(networkInterfaces())) {
@@ -76,19 +65,14 @@ async function handleRequest(req, res) {
     const [, host, port = '80'] = /^(localhost|127\.0\.0\.1)(?::(\d+))?$/.exec(req.headers.host ?? '') ?? [];
     const lan = host && lanAddress();
     return send(200, 'application/json', JSON.stringify({
-      iceServers: iceServers(),
+      ...clientConfig(),
       lanOrigin: lan ? `http://${lan}:${port}` : null,
     }));
   }
 
   if (url.pathname === '/qr.json') {
-    const text = url.searchParams.get('text') ?? '';
-    if (!text || text.length > 300) return send(400, 'text/plain', 'Bad request');
-    const { modules } = QRCode.create(text);
-    return send(200, 'application/json', JSON.stringify({
-      size: modules.size,
-      cells: Array.from(modules.data, (dark) => (dark ? '1' : '0')).join(''),
-    }));
+    const qr = qrCells(url.searchParams.get('text'));
+    return qr ? send(200, 'application/json', JSON.stringify(qr)) : send(400, 'text/plain', 'Bad request');
   }
 
   const page = Object.hasOwn(PAGES, url.pathname) && PAGES[url.pathname];
