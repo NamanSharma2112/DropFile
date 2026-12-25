@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DropFile: send files straight between devices</title>
+  <meta name="description" content="Send files from one device to another, browser to browser. No account, no app, no upload.">
+  <meta name="theme-color" content="#101624">
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/home.js"></script>
+</head>
+<body>
+  <header class="bar wrap">
+    <a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28">DropFile</a>
+    <nav><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#questions">Questions</a></nav>
+    <a class="button small" href="/transfer">Open DropFile</a>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div>
+        <h1>From this device to that one. Nothing in between.</h1>
+        <p class="lead">Open DropFile on both devices, scan a code, and send. Your files travel over an encrypted WebRTC link between the two browsers and are never uploaded to cloud storage.</p>
+        <a class="button" href="/transfer">Start a transfer</a>
+        <form id="code-form" class="code-form">
+          <label for="code">Have a code from another device?</label>
+          <div class="field">
+            <input id="code" name="code" placeholder="ABCD-2345" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+            <button class="button quiet">Connect</button>
+          </div>
+        </form>
+      </div>
+      <svg class="link-art" viewBox="0 0 480 340" role="img" aria-label="A file moving directly from a laptop to a phone">
+        <rect class="device" x="16" y="70" width="230" height="150" rx="12"/>
+        <path class="device" d="M0 238h262l-14 18H14z"/>
+        <rect class="device" x="372" y="96" width="96" height="172" rx="16"/>
+        <path class="slot" d="M404 112h32"/>
+        <path id="route" class="route" d="M130 146C210 20 330 20 420 184"/>
+        <g class="sheet"><path d="M-17-22H7l10 10v34h-34z"/><path class="fold" d="M7-22v10h10"/></g>
+        <circle class="end" cx="420" cy="184" r="7"/>
+      </svg>
+    </section>
+
+    <section id="how" class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><h3>Pair</h3><p>Scan the QR code, open the invite link, or type the eight-character code. It works for one other device and expires after five minutes.</p></li>
+        <li><h3>Offer</h3><p>Either device can pick files or drop them in. The other one sees each name and size, and nothing moves until it accepts.</p></li>
+        <li><h3>Receive</h3><p>The file arrives in small pieces. Its size and SHA-256 fingerprint are checked before it is marked as received.</p></li>
+      </ol>
+    </section>
+
+    <section id="privacy" class="wrap split">
+      <h2>What our server sees, and what it doesn’t</h2>
+      <div class="ledger">
+        <div><h3>Sees</h3><p>The connection details your browsers swap to find each other, including IP addresses. They are held in memory while you pair and are not written to a database.</p></div>
+        <div><h3>Doesn’t see</h3><p>Your files, their names, or your messages. Those go through the encrypted channel between your two browsers.</p></div>
+      </div>
+    </section>
+
+    <section id="questions" class="wrap split">
+      <h2>Questions</h2>
+      <div class="faq">
+        <details><summary>How large a file can I send?</summary><p>There is no fixed limit. Chrome and Edge on a computer can write large files straight to disk. Other browsers hold the file until it finishes, so a very large one depends on the memory and storage of the receiving device.</p></details>
+        <details><summary>Do both devices have to stay open?</summary><p>Yes. There is no stored copy to pick up later, so keep both pages open until the transfer finishes.</p></details>
+        <details><summary>Do they need to be on the same Wi-Fi?</summary><p>No, though the same network is usually fastest. Some company and mobile networks block direct connections. Those need a relay, which passes along data it cannot decrypt.</p></details>
+        <details><summary>Do I need to install anything?</summary><p>No. Any current version of Chrome, Edge, Firefox or Safari will do.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>DropFile</span><a href="/transfer">Start a transfer</a></footer>
+</body>
+</html>

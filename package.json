@@ -1,0 +1,16 @@
+{
+  "name": "dropfile",
+  "version": "1.0.0",
+  "description": "Send files straight from one browser to another over WebRTC.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}
